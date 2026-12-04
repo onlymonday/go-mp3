@@ -191,9 +191,17 @@ func (f FrameHeader) FrameSize() (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	size := ((144*f.Bitrate())/freq +
-		int(f.PaddingBit())) >> uint(f.LowSamplingFrequency())
-	return size, nil
+	// MPEG-1 Layer III frame size: 144 * bitrate / sampleRate + padding.
+	// MPEG-2/2.5 Layer III frames carry half the samples, so the
+	// coefficient is 72. Applying the halving as a right shift AFTER
+	// adding the padding bit drops the padding byte whenever
+	// 144*bitrate/sampleRate is even (e.g. 32kbps/22050Hz), corrupting
+	// the frame boundary and the bit reservoir.
+	coefficient := 144
+	if f.LowSamplingFrequency() == 1 {
+		coefficient = 72
+	}
+	return coefficient*f.Bitrate()/freq + int(f.PaddingBit()), nil
 }
 
 func (f FrameHeader) SideInfoSize() int {
