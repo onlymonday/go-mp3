@@ -17,7 +17,7 @@ package bits_test
 import (
 	"testing"
 
-	. "github.com/hajimehoshi/go-mp3/internal/bits"
+	. "github.com/onlymonday/go-mp3/internal/bits"
 )
 
 func TestBits(t *testing.T) {
